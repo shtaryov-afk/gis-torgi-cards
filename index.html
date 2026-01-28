@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lot Card</title>
+
+  <style>
+    body {
+      margin: 40px;
+      background: #FCFCFD;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .lot-card-shell {
+      width: 100%;
+      max-width: 948px;
+      margin: 0 auto;
+      container-type: inline-size;
+      container-name: lot-card;
+    }
+
+    /* =========================
+       LOT CARD — DEFAULT (HORIZONTAL)
+    ========================= */
+
+    .lot-card {
+      display: grid;
+      align-items: start;
+      gap: 24px;
+      grid-template-columns: 222px minmax(240px, 1fr) 222px;
+      grid-template-areas: "image summary terms";
+    }
+
+    .lot-image { grid-area: image; }
+    .lot-summary { grid-area: summary; }
+    .auction-terms { grid-area: terms; }
+
+    /* =========================
+       IMAGE (1:1 FRAME + REAL PHOTO)
+    ========================= */
+
+    .lot-image {
+      position: relative;
+      width: 222px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #E4E7EC;
+    }
+
+    .lot-image__img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .bookmark-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 40px;
+      height: 40px;
+      padding: 8px;
+      border: none;
+      border-radius: 4px;
+      background: rgba(16, 24, 40, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .bookmark-icon {
+      width: 24px;
+      height: 24px;
+      stroke: #fff;
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .bookmark-btn.active .bookmark-icon {
+      fill: #fff;
+    }
+
+    /* =========================
+       LOT SUMMARY
+    ========================= */
+
+    .lot-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .lot-meta,
+    .lot-identifiers {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 18/26 */
+    .lot-title {
+      margin: 0;
+      padding: 0px 0;
+      font-size: 18px;
+      line-height: 26px;
+      font-weight: 600;
+      color: #101828;
+
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      line-clamp: 3;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+
+      cursor: pointer;
+      transition: color .15s ease;
+    }
+
+    .lot-title:hover { color: #1570EF; }
+
+    /* 14/20 */
+    .lot-location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+
+      color: #101828;
+      cursor: pointer;
+      transition: color .15s ease;
+    }
+
+    .lot-location:hover { color: #175CD3; }
+
+    .icon-location {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      fill: currentColor;
+    }
+
+    /* 16/24 */
+    .lot-description {
+      margin: 0;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
+      color: #667085;
+
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      line-clamp: 5;
+      -webkit-line-clamp: 5;
+      overflow: hidden;
+    }
+
+    /* =========================
+       BADGES (BASE)
+    ========================= */
+
+    /* 14/20 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+    }
+
+    .badge--status-open { background: #DDFAD1; color: #267A02; }
+    .badge--neutral { background: transparent; color: #363F72; }
+    .badge--muted { background: #EAECF5; color: #363F72; }
+    .badge--auction { background: #EAECF5; color: #363F72; }
+
+    .badge--lot {
+      background: #EAECF5;
+      color: #1570EF;
+      cursor: pointer;
+      transition: color .15s ease;
+    }
+
+    .badge--lot:hover { color: #175CD3; }
+
+    /* 12/18 */
+    .badge--vat {
+      display: inline-flex;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(21,112,239,.16);
+
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 400;
+      color: #026AA2;
+    }
+
+    /* =========================
+       AUCTION TERMS
+    ========================= */
+
+    .auction-terms {
+      width: 222px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .key-auction-conditions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 12/18 */
+    .starting-price-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 400;
+      color: #667085;
+    }
+
+    /* 24/32 */
+    .starting-price-value {
+      margin: 0;
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 700;
+      color: #101828;
+
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      line-clamp: 3;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+    }
+
+    .deadline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* 12/18 */
+    .deadline-label {
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 400;
+      color: #667085;
+    }
+
+    /* 16/24 */
+    .deadline-value {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
+      color: #101828;
+    }
+
+    .deadline-time {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* 16/24 */
+    .deadline-tz {
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
+      color: #98A2B3;
+    }
+
+    .trading-platform {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .trading-platform-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 400;
+      color: #363F72;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* 14/20 */
+    .trading-platform-name {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: #363F72;
+    }
+
+    /* =========================
+       VERTICAL STATE
+    ========================= */
+
+    @container lot-card (max-width: 728px) {
+      .lot-card {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "image"
+          "summary"
+          "terms";
+        gap: 20px;
+      }
+
+      .lot-identifiers,
+      .badge--neutral,
+      .badge--auction,
+      .lot-description,
+      .deadline,
+      .trading-platform {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="lot-card-shell">
+    <div class="lot-card">
+
+      <div class="lot-image">
+        <img
+          class="lot-image__img"
+          src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=80"
+          alt="Многоквартирный дом"
+        />
+        <button class="bookmark-btn" id="bookmark" aria-label="Добавить в закладки">
+          <svg class="bookmark-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12v18l-6-4-6 4z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="lot-summary">
+        <div class="lot-meta">
+          <span class="badge badge--status-open">Приём заявок</span>
+          <span class="badge badge--neutral">Продажа</span>
+          <span class="badge badge--neutral">ЗК РФ</span>
+        </div>
+
+        <h4 class="lot-title">
+          Право заключения договора управления многоквартирным домом
+        </h4>
+
+        <div class="lot-location">
+          <!-- inline SVG: inherits color via currentColor -->
+          <svg class="icon-location" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M11.48 11.183C12.1207 11.3272 12.6928 11.5188 13.1216 11.764C13.5028 11.9821 14.0005 12.3779 14.0005 13.0023C14.0003 13.5527 13.6087 13.9236 13.2827 14.14C12.931 14.3734 12.4663 14.558 11.9517 14.7025C10.9129 14.9942 9.51617 15.1664 8.00049 15.1664C6.48468 15.1664 5.08717 14.9942 4.04834 14.7025C3.5337 14.558 3.06892 14.3734 2.71729 14.14C2.39127 13.9236 2.00066 13.5526 2.00049 13.0023C2.00049 12.3779 2.49722 11.9821 2.87842 11.764C3.3072 11.5188 3.87926 11.3272 4.52002 11.183C4.87922 11.1021 5.23604 11.3277 5.31689 11.6869C5.39755 12.046 5.17209 12.402 4.81299 12.4828C4.2348 12.6129 3.8068 12.769 3.54053 12.9213C3.48733 12.9517 3.44615 12.9786 3.41455 13.0013C3.42654 13.01 3.43979 13.0198 3.45459 13.0297C3.64259 13.1545 3.95855 13.2929 4.40869 13.4193C5.30015 13.6696 6.57078 13.8324 8.00049 13.8324C9.43006 13.8324 10.6999 13.6696 11.5913 13.4193C12.0414 13.2929 12.3573 13.1544 12.5454 13.0297C12.5602 13.0199 12.5735 13.01 12.5854 13.0013C12.5539 12.9786 12.5125 12.9516 12.4595 12.9213C12.1932 12.769 11.7651 12.6129 11.187 12.4828C10.828 12.4019 10.6025 12.0459 10.6831 11.6869C10.764 11.3277 11.1208 11.1021 11.48 11.183ZM8.00049 0.833374C10.0344 0.833374 11.9659 2.07064 12.7729 4.01111C13.5229 5.81499 13.1163 7.35576 12.2739 8.66833C11.5782 9.75219 10.5596 10.7182 9.65381 11.5765C9.49349 11.7285 9.33688 11.8775 9.18604 12.0228C8.86783 12.3292 8.44227 12.4994 8.00049 12.4994C7.55892 12.4994 7.13407 12.3289 6.81592 12.0228L6.81396 12.0209C6.65457 11.8664 6.48798 11.708 6.31787 11.5463C5.42177 10.694 4.41748 9.73842 3.729 8.66833C2.88546 7.35699 2.47706 5.81737 3.22803 4.01111C4.03503 2.07065 5.96658 0.833384 8.00049 0.833374ZM8.00049 4.00037C6.89592 4.00037 6.00049 4.89584 6.00049 6.00037C6.0008 7.10463 6.89611 8.00037 8.00049 8.00037C9.10472 8.00019 10.0002 7.10452 10.0005 6.00037C10.0005 4.89595 9.10491 4.00054 8.00049 4.00037Z"/>
+          </svg>
+          <span>Республика Северная Осетия — Алания</span>
+        </div>
+
+        <div class="lot-identifiers">
+          <span class="badge badge--muted">Извещение № 2100000540000000080</span>
+          <span class="badge badge--lot">Лот № 2</span>
+        </div>
+
+        <p class="lot-description">
+          Отбор региональных операторов по обращению с ТКО и УО для управления МКД
+        </p>
+      </div>
+
+      <div class="auction-terms">
+        <span class="badge badge--auction">Конкурс</span>
+
+        <div class="key-auction-conditions">
+          <div>
+            <div class="starting-price-label">
+              Начальная цена <span class="badge--vat">Без НДС</span>
+            </div>
+            <p class="starting-price-value">32 249,30 ₽</p>
+          </div>
+
+          <div class="deadline">
+            <div class="deadline-label">Подача заявок до</div>
+            <div class="deadline-value">
+              <span>18.03.2025</span>
+              <div class="deadline-time">
+                <span>23:59</span>
+                <span class="deadline-tz">МСК+7</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trading-platform">
+          <div class="trading-platform-avatar">ТП</div>
+          <div class="trading-platform-name">АО «РАД»</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document
+      .getElementById('bookmark')
+      .addEventListener('click', e => e.currentTarget.classList.toggle('active'));
+  </script>
+</body>
+</html>
